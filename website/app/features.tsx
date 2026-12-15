@@ -34,12 +34,12 @@ export function Guide(){
  document.querySelectorAll('.cards a,.steps li').forEach(el=>observer.observe(el))
  return ()=>{observer.disconnect();document.removeEventListener('keydown',escape);document.removeEventListener('click',close)}
  },[])
- return <details className="guide" ref={menu} onKeyDown={e=>{if(e.key==='Escape'&&menu.current)menu.current.open=false}}><summary aria-label="Octo’s guide"><img src="/website/octo.png" alt=""/></summary><div onClick={()=>{if(menu.current)menu.current.open=false}}><strong>Ask Octo</strong><a href="/website/programs/#discover">Find a program →</a><a href="/website/#day">Explore a school day →</a><a href="/website/approach/">Discover Panch Tatva →</a><a href="#centres">Explore centres & tours →</a></div></details>
+ return <details className="guide" ref={menu} onKeyDown={e=>{if(e.key==='Escape'&&menu.current)menu.current.open=false}}><summary aria-label="Octo’s guide"><img src="/website/octo.webp" alt=""/></summary><div onClick={()=>{if(menu.current)menu.current.open=false}}><strong>Ask Octo</strong><a href="/website/programs/#discover">Find a program →</a><a href="/website/#day">Explore a school day →</a><a href="/website/approach/">Discover Panch Tatva →</a><a href="#centres">Explore centres & tours →</a></div></details>
 }
 export function Day(){return <section id="day"><small>A SAMPLE MORNING</small><h2>A morning at school</h2><ol className="steps">{[['Morning circle','A familiar song and a chance to greet friends.'],['Explore together','Build, paint or test a new idea with a teacher.'],['Pause for a snack','Practise washing hands and unpacking a lunchbox.'],['Time to move','Try balancing, hopping and playing in pairs.'],['Story and goodbye','Choose a favourite moment to share at home.']].map(([t,d])=><li key={t}><strong>{t}</strong><br/>{d}</li>)}</ol></section>}
 export function Film({src}:{src:string}){
  const ref=useRef<HTMLVideoElement>(null)
  const [playing,set]=useState(false)
  useEffect(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ref.current?.play().catch(()=>{})},[])
- return <><video ref={ref} src={src} poster="/website/play.jpg" muted loop playsInline onPlaying={()=>set(true)} onPause={()=>set(false)} aria-label="Classroom film"/><button className="film" onClick={()=>playing?ref.current?.pause():ref.current?.play().catch(()=>{})}>{playing?'Pause':'Play'} film</button></>
+ return <><video ref={ref} src={src} poster="/website/play.webp" muted loop playsInline onPlaying={()=>set(true)} onPause={()=>set(false)} aria-label="Classroom film"/><button className="film" onClick={()=>playing?ref.current?.pause():ref.current?.play().catch(()=>{})}>{playing?'Pause':'Play'} film</button></>
 }

@@ -22,7 +22,12 @@ app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 @app.middleware('http')
 async def headers(req:Request,call_next):
     res=await call_next(req)
-    if req.url.path.removeprefix("/website").startswith('/web/'):
+    path=req.url.path.removeprefix("/website")
+    if path.startswith('/_next/static/') and res.status_code in (200,304):
+        res.headers['Cache-Control']='public, max-age=31536000, immutable'
+    elif path.endswith('.webp') and res.status_code in (200,304):
+        res.headers['Cache-Control']='public, max-age=86400'
+    if path.startswith('/web/'):
         res.headers['Cache-Control']='no-store'
     if req.url.path.removeprefix("/website").startswith('/staff'):
         res.headers['X-Robots-Tag']='noindex, nofollow'

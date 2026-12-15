@@ -18,7 +18,7 @@ export default function Admissions(){
  catch(err){say((err as Error).message)}finally{setBusy(false)}}}>
  <fieldset disabled={busy}>
  <label hidden={kind!=='Track'}><span hidden={kind!=='Track'}>Private reference</span><input key={ref} hidden={kind!=='Track'} disabled={kind!=='Track'} required name="reference" defaultValue={ref}/></label><fieldset hidden={kind==='Track'} disabled={kind==='Track'}>
- <h3>{kind==='Visit'?'Request a school visit':kind==='Fees'?'Ask for a fee breakdown':kind==='Application'?'Apply for admission':'Talk to our team'}</h3>
+ <h2>{kind==='Visit'?'Request a school visit':kind==='Fees'?'Ask for a fee breakdown':kind==='Application'?'Apply for admission':'Talk to our team'}</h2>
  <label>Parent or guardian<input name="parent" required minLength={2} maxLength={90}/></label>
  <label>Mobile number (+91)<input type="tel" name="phone" required pattern="[6-9][0-9]{9}" placeholder="10 digits"/></label>
  <label>Preferred centre<select required name="centre" defaultValue=""><option value="" disabled>Choose a centre</option>{centres.map(n=><option key={n}>{n}</option>)}</select></label>

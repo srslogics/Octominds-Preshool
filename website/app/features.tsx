@@ -16,7 +16,7 @@ export function Finder(){
 export function Age(){
  const [age,set]=useState('')
  const choices:Record<string,number[]>={'Under 2':[0,4],'2':[0,1],'3':[1,2],'4':[2,3],'5':[3],'6+':[5]}
- return <section className="age" id="discover"><label>Age when joining　<select value={age} onChange={e=>set(e.target.value)}><option value="">Select age</option>{['Under 2','2','3','4','5','6+'].map(n=><option key={n} value={n}>{n} years</option>)}</select></label>
+ return <section className="age" id="discover"><label>Age when joining <select value={age} onChange={e=>set(e.target.value)}><option value="">Select age</option>{['Under 2','2','3','4','5','6+'].map(n=><option key={n} value={n}>{n} years</option>)}</select></label>
  <div aria-live="polite">{age&&<><p>Programs to explore</p>{choices[age].map(i=><a className="btn" key={i} href={'/website/programs/'+programs[i][0]+'/'}>{programs[i][1]} →</a>)}<p>For guidance only. Confirm age cutoffs and availability with your centre.</p></>}</div></section>
 }
 export function Guide(){
@@ -30,8 +30,8 @@ export function Guide(){
  if(menu.current&&!menu.current.contains(e.target as Node))menu.current.open=false}
  document.addEventListener('click',close)
  const media=matchMedia('(prefers-reduced-motion: reduce)')
- const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){if(!media.matches)e.target.animate([{opacity:.55,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:460});observer.unobserve(e.target)}}))
- document.querySelectorAll('.cards a,.steps li,article h2').forEach(el=>observer.observe(el))
+ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){if(!media.matches)e.target.animate([{transform:'translateY(16px)'},{transform:'none'}],{duration:460});observer.unobserve(e.target)}}))
+ document.querySelectorAll('.cards a,.steps li').forEach(el=>observer.observe(el))
  return ()=>{observer.disconnect();document.removeEventListener('keydown',escape);document.removeEventListener('click',close)}
  },[])
  return <details className="guide" ref={menu} onKeyDown={e=>{if(e.key==='Escape'&&menu.current)menu.current.open=false}}><summary aria-label="Octo’s guide"><img src="/website/octo.png" alt=""/></summary><div onClick={()=>{if(menu.current)menu.current.open=false}}><strong>Ask Octo</strong><a href="/website/programs/#discover">Find a program →</a><a href="/website/#day">Explore a school day →</a><a href="/website/approach/">Discover Panch Tatva →</a><a href="#centres">Explore centres & tours →</a></div></details>

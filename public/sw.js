@@ -1,4 +1,4 @@
-const CACHE = 'octominds-apps-v26';
+const CACHE = 'octominds-apps-v27';
 const SHELL = ['/assets/session.js?v=1', '/teachers', '/apps/teachers/teachers.js?v=1', '/apps/teachers/teachers.css?v=1', '/parents', '/apps/parents/parents.css?v=octopus-loading-1', '/apps/parents/parents.js?v=octopus-loading-1', '/apps/parents/parents-pwa.js?v=1', '/parents.webmanifest', '/apps/parents/parents-calendar.js?v=2', '/apps/parents/parents-feeds.js?v=2', '/assets/octominds-icon-512.png', '/assets/octominds-icon-192.png', '/assets/octominds-logo-horizontal.png', '/apps/parents/parents-gallery.js?v=8', '/apps/parents/parents-gallery-preview.js?v=2', '/apps/parents/parents-preview.js?v=6', '/', '/school', '/apps/school/school.css?v=teacher-performance-1', '/apps/school/teacher-performance.js?v=1', '/apps/school/school.js?v=teacher-performance-1', '/apps/inventory/workspace.css?v=inventory-10', '/apps/inventory/operations.css?v=inventory-12', '/apps/inventory/routes.css?v=inventory-14', '/apps/inventory/premium.css?v=inventory-16', '/apps/inventory/app.js?v=session-1', '/apps/inventory/pages.js?v=faster-load-1', '/manifest.webmanifest'];
 self.addEventListener('install', (event) => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
@@ -23,6 +23,7 @@ async function offlineShell(shell) {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  if (url.pathname === '/website' || url.pathname.startsWith('/website/')) return;
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname === '/health' || url.pathname === '/ready' || url.pathname === '/config.js') {
     event.respondWith(fetch(event.request));

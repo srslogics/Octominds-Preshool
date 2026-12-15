@@ -1,9 +1,10 @@
 import os,secrets,tempfile
 from fastapi.testclient import TestClient
 with tempfile.TemporaryDirectory() as folder:
-    os.environ['WEBSITE_DATABASE_URL']='sqlite:///'+folder+'/test.db'
+    os.environ.update(SQLITE_PATH=folder+'/test.db',TURSO_DATABASE_URL='',ENVIRONMENT='development')
     os.environ['WEBSITE_ADMIN_TOKEN']=secrets.token_hex(32)
-    from server import app
+    from website.server import app, initialize_website
+    initialize_website()
     c=TestClient(app)
     headers={'Authorization':'Bearer '+os.environ['WEBSITE_ADMIN_TOKEN']}
     assert c.get('/web/admin').status_code==401

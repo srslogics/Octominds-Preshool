@@ -5,30 +5,26 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Depends, Header, Request, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict, HttpUrl
-import sqlalchemy as db
+import json
+from api.config import get_settings
+from api.turso.db import transaction
 
 root = Path(__file__).parent
-url = os.getenv('WEBSITE_DATABASE_URL','')
-key = os.getenv('WEBSITE_ADMIN_TOKEN','')
-if len(key)<32 or (os.getenv('RENDER') and not url.startswith('postgresql')):
-    raise RuntimeError('Set a long WEBSITE_ADMIN_TOKEN and configure PostgreSQL on Render')
-engine = db.create_engine(url.replace('postgresql://','postgresql+psycopg://',1) or 'sqlite:///'+str(root/'.website.db'),pool_pre_ping=True)
-meta = db.MetaData(schema='octoweb' if engine.dialect.name=='postgresql' else None)
-def table(name):
-    return db.Table(name,meta,db.Column('id',db.String,primary_key=True),db.Column('data',db.JSON,nullable=False))
-leads,posts=table('leads'),table('posts')
-with engine.begin() as conn:
-    if meta.schema:
-        conn.execute(db.text('CREATE SCHEMA IF NOT EXISTS octoweb'))
-        conn.execute(db.text('REVOKE ALL ON SCHEMA octoweb FROM PUBLIC'))
-    meta.create_all(conn)
+key = os.getenv('WEBSITE_ADMIN_TOKEN','').strip()
+settings = get_settings()
+
+def initialize_website():
+    with transaction(settings, write=True) as c:
+        for table in ('website_leads','website_posts'):
+            c.execute(f'CREATE TABLE IF NOT EXISTS {table} (id TEXT PRIMARY KEY, data TEXT NOT NULL)')
+
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
 @app.middleware('http')
 async def headers(req:Request,call_next):
     res=await call_next(req)
-    if req.url.path.startswith('/web/'):
+    if req.url.path.removeprefix("/website").startswith('/web/'):
         res.headers['Cache-Control']='no-store'
-    if req.url.path.startswith('/staff'):
+    if req.url.path.removeprefix("/website").startswith('/staff'):
         res.headers['X-Robots-Tag']='noindex, nofollow'
         res.headers['Cache-Control']='no-store'
     res.headers['Referrer-Policy']='no-referrer'
@@ -37,6 +33,8 @@ async def headers(req:Request,call_next):
     return res
 
 def admin(authorization:str=Header('')):
+    if len(key)<32:
+        raise HTTPException(503,'Staff access is not configured')
     if not secrets.compare_digest(authorization.encode(),('Bearer '+key).encode()):
         raise HTTPException(401,'Staff access required')
 staff=[Depends(admin)]
@@ -85,24 +83,26 @@ def submit(form:Lead):
         raise HTTPException(422,'Child name and age required')
     ref=secrets.token_urlsafe(18)
     data=dict(form.model_dump(mode='json'),created=now().isoformat(),status='New',owner='',notes='',slot=None,follow=None)
-    with engine.begin() as c:
-        c.execute(leads.insert().values(id=digest(ref),data=data))
+    with transaction(settings, write=True) as c:
+        c.execute('INSERT INTO website_leads VALUES (?,?)',(digest(ref),json.dumps(data)))
     return {'reference':ref}
 @app.post('/web/track')
 def track(form:Track):
-    with engine.connect() as c:
-        row=c.scalar(db.select(leads.c.data).where(leads.c.id==digest(form.reference)))
+    with transaction(settings) as c:
+        row=c.scalar('SELECT data FROM website_leads WHERE id=?',(digest(form.reference),))
     if not row: raise HTTPException(404,'Check your reference')
+    row=json.loads(row)
     return {k:row[k] for k in ['status','centre','program','kind','slot']}
 @app.get('/web/admin',dependencies=staff)
 def dashboard():
-    with engine.connect() as c:
-        return {t.name:[dict(data,id=i) for i,data in c.execute(db.select(t))] for t in (leads,posts)}
+    with transaction(settings) as c:
+        return {t:[dict(json.loads(r['data']),id=r['id']) for r in c.all(f'SELECT id,data FROM website_{t}')] for t in ('leads','posts')}
 @app.put('/web/leads/{i}',dependencies=staff)
 def update(i:str,form:Update):
-    with engine.begin() as c:
-        data=c.scalar(db.select(leads.c.data).where(leads.c.id==i).with_for_update())
+    with transaction(settings, write=True) as c:
+        data=c.scalar('SELECT data FROM website_leads WHERE id=?',(i,))
         if not data: raise HTTPException(404)
+        data=json.loads(data)
         if form.status=='Visit confirmed' and not form.slot:
             raise HTTPException(422,'Set a confirmed time')
         if data.get('version',0)!=form.version:
@@ -113,12 +113,12 @@ def update(i:str,form:Update):
         data.update(form.model_dump(mode='json'))
         data['version']+=1
         if form.status!='Visit confirmed': data['slot']=None
-        c.execute(leads.update().where(leads.c.id==i).values(data=data))
+        c.execute('UPDATE website_leads SET data=? WHERE id=?',(json.dumps(data),i))
     return {'saved':True}
 @app.get('/web/posts')
 def published():
-    with engine.connect() as c:
-        return [d for d in c.scalars(db.select(posts.c.data)) if d['published']]
+    with transaction(settings) as c:
+        return [d for d in (json.loads(r['data']) for r in c.all('SELECT data FROM website_posts')) if d['published']]
 @app.put('/web/posts/{i}',dependencies=staff)
 def save(i:str,form:Story):
     if any(u and u.scheme!='https' for u in (form.media,form.captions)):
@@ -129,14 +129,14 @@ def save(i:str,form:Story):
         if form.category=='Event' and not form.day: raise HTTPException(422,'Add event date')
         if form.category=='Parent story' and not (form.media and form.captions): raise HTTPException(422,'Add video and captions')
     data=dict(form.model_dump(mode='json',exclude={'updated'}),updated=now().isoformat())
-    with engine.begin() as c:
+    with transaction(settings, write=True) as c:
         if i=='new':
-            c.execute(posts.insert().values(id=secrets.token_hex(12),data=data))
+            c.execute('INSERT INTO website_posts VALUES (?,?)',(secrets.token_hex(12),json.dumps(data)))
         else:
-            old=c.scalar(db.select(posts.c.data).where(posts.c.id==i).with_for_update())
+            old=c.scalar('SELECT data FROM website_posts WHERE id=?',(i,))
             if not old: raise HTTPException(404)
-            if form.updated!=old['updated']:
+            if form.updated!=json.loads(old)['updated']:
                 raise HTTPException(409,'Post changed. Copy your text and refresh before editing.')
-            c.execute(posts.update().where(posts.c.id==i).values(data=data))
+            c.execute('UPDATE website_posts SET data=? WHERE id=?',(json.dumps(data),i))
     return {'saved':True}
 app.mount('/',StaticFiles(directory=root/'out',html=True,check_dir=False))

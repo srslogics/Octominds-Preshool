@@ -23,6 +23,8 @@ from .teachers.router import router as teacher_router
 from .turso.accounts import router as auth_router
 from .turso.db import initialize, ready
 
+from website.server import app as website_app, initialize_website
+
 settings = get_settings()
 logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("octominds.api")
@@ -31,6 +33,7 @@ logger = logging.getLogger("octominds.api")
 async def lifespan(app):
     # A fresh cloud database still requires explicit provisioning.
     await run_in_threadpool(initialize, settings, bootstrap=not settings.turso_database_url)
+    await run_in_threadpool(initialize_website)
     yield
 
 
@@ -168,6 +171,13 @@ async def clean_page_urls(request: Request, call_next):
             return FileResponse(html_pages[path], headers={"Cache-Control": "no-cache"})
     return await call_next(request)
 
+
+@app.get("/website", include_in_schema=False)
+def website_home(request: Request):
+    return RedirectResponse("/website/" + ("?" + request.url.query if request.url.query else ""), status_code=308)
+
+
+app.mount("/website", website_app)
 
 # Keep this mount last so API and health routes always take precedence.
 app.mount("/", StaticFiles(directory=frontend_directory, html=True), name="frontend")

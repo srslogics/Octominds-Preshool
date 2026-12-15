@@ -13,5 +13,5 @@ export function Art({i}:{i:number}){return <svg className="art" aria-hidden="tru
 <path key="e" fill="#ffcf50" d="M76 9A46 46 0 1 0 109 70Q54 79 76 9Z"/>,
 <g key="f"><path fill="#beabff" d="M30 46Q55 15 100 8Q108 60 72 83L30 46Z"/><circle cx="77" cy="32" r="10" fill="white"/><path fill="#ff9b65" d="M30 60L8 98 55 85Z"/></g>][i]}
 <path fill="none" transform={['translate(0 -4)','', '', 'translate(-25 0)','translate(-17 0)','translate(0 -2)'][i]} d="M52 51v3m16-3v3M55 60q5 6 10 0"/></svg>}
-export function Cards(){return <div className="cards">{programs.map(([id,name,tag],i)=><a href={'/programs/'+id+'/'} key={id}><Art i={i}/><div><h3>{name}</h3>{tag}</div><span aria-hidden="true">→</span></a>)}</div>}
+export function Cards(){return <div className="cards">{programs.map(([id,name,tag],i)=><a href={'/website/programs/'+id+'/'} key={id}><Art i={i}/><div><h3>{name}</h3>{tag}</div><span aria-hidden="true">→</span></a>)}</div>}
 export function Enquire({topic}:{topic:string}){return <a className="btn" href={'https://wa.me/918805044455?text='+encodeURIComponent('Hello OctoMinds, I have a question about '+topic+'. Could you help me?')}>Ask about {topic} ↗</a>}

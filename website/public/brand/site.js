@@ -7,7 +7,11 @@ const toggleTheme=dark=>{
  document.documentElement.classList.toggle('dark',dark)
  document.documentElement.classList.toggle('light',!dark)
 }
-toggleTheme(localStorage.getItem('om-site-theme')!=='light')
+try{toggleTheme(localStorage.getItem('om-site-theme')!=='light')}catch{toggleTheme(true)}
+const post=(path,body)=>fetch('/website/web/'+path,{
+ method:'POST',signal:AbortSignal.timeout(20000),
+ headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+})
 const chat=one('[aria-label="Chat on WhatsApp"]')
 if(chat)setTimeout(()=>chat.classList.remove('opacity-0','translate-x-8','pointer-events-none'),800)
 const topBar=one('header')
@@ -15,7 +19,10 @@ const compact=one('#scrolled')?.content.querySelector('header')
 if(compact){
  const update=()=>{
  const next=scrollY>45?compact:topBar
- if(one('header')!==next)one('header').replaceWith(next)
+ if(one('header')!==next){
+   one('header').replaceWith(next)
+   if(document.getElementById('mobile-links'))setMenu(!menu.hidden)
+ }
  }
  update()
  addEventListener('scroll',update,{passive:true})
@@ -25,6 +32,15 @@ menu.id='mobile-links'
 menu.hidden=true
 menu.innerHTML='<a href="/website/admissions/">Admissions</a><a href="/website/gallery/">Gallery</a><a href="/website/">Home</a><a href="/website/programs/">Programs</a><a href="/website/about/">About</a><a href="/website/contact/">Contact</a><a href="/website/partner/">Partner with Us</a><a href="/website/login/">Login</a>'
 document.body.append(menu)
+function setMenu(open){
+ menu.hidden=!open
+ for(const button of many('header [aria-label="Toggle menu"]')){
+   button.setAttribute('aria-controls',menu.id)
+   button.setAttribute('aria-expanded',String(open))
+ }
+}
+setMenu(false)
+matchMedia('(min-width:1024px)').addEventListener('change',()=>setMenu(false))
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!menu.hidden)one('header [aria-label="Toggle menu"]')?.focus()
 })
@@ -51,8 +67,7 @@ registration.onsubmit=async e=>{
  const status=one('[role=status]',invite),submit=one('button[type=submit]',registration)
  submit.disabled=true;status.textContent='Sending…'
  try{
- const result=await fetch('/website/web/leads',{method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({...details,kind:'Annual Function',consent:true,message:'Attendees: '+count+' · Email: '+email})})
+ const result=await post('leads',{...details,kind:'Annual Function',consent:true,message:'Attendees: '+count+' · Email: '+email})
  if(!result.ok)throw Error()
  const {reference}=await result.json()
  registration.reset();registration.hidden=true
@@ -61,11 +76,7 @@ registration.onsubmit=async e=>{
  }catch{status.textContent='Request not confirmed. Check your details or call +91 88050 44455.'}
  finally{submit.disabled=false}
 }
-if(page==='home'&&!location.hash&&!sessionStorage.getItem('om-invite')){
- sessionStorage.setItem('om-invite','seen')
- setTimeout(()=>{if(scrollY<30)invite.showModal()},1300)
-}
-addEventListener('keydown',e=>{if(e.key==='Escape')menu.hidden=true})
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)})
 const video=one('video')
 if(video){
  video.muted=true
@@ -158,17 +169,16 @@ if(tour){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
- if(b?.ariaLabel==='Toggle menu'){menu.hidden=!menu.hidden;return}
- menu.hidden=true
+ if(b?.ariaLabel==='Toggle menu'){setMenu(menu.hidden);return}
+ if(!menu.hidden)setMenu(false)
  if(!b||b.closest('a')||b.onclick)return
  if(b.ariaLabel==='Toggle theme'){
  const dark=!document.documentElement.classList.contains('dark')
- toggleTheme(dark);localStorage.setItem('om-site-theme',dark?'dark':'light');return
+ toggleTheme(dark);try{localStorage.setItem('om-site-theme',dark?'dark':'light')}catch{}return
  }
  const label=b.textContent.trim()
  if(label.includes('Annual Function'))invite.showModal()
  else if(b===chat||/WhatsApp|Chat with us/.test(label))location.assign('https://wa.me/918805044455')
- else if(/Apply Now|Send Your Resume/.test(label))location.assign('mailto:hello@octominds.co.in?subject=Careers')
  else if(label.includes('+91'))location.assign('tel:+918805044455')
 })
 for(const form of many('main form')){
@@ -203,7 +213,7 @@ for(const form of many('main form')){
  if(application)Object.assign(body,{child:fields[1].value,age:fields[2].value})
  submit.disabled=true;status.textContent='Sending…'
  try{
- const r=await fetch('/website/web/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const r=await post('leads',body)
  if(!r.ok)throw Error()
  const {reference}=await r.json()
  status.textContent='Received. Save your private reference: '+reference+' '
@@ -225,7 +235,7 @@ if(page==='admissions'){
  one('form',recommend).onsubmit=e=>{
  e.preventDefault()
  const d=new FormData(e.target),age=Number(d.get('years'))*12+Number(d.get('months'))
- const name=programs[Math.floor((age-18)/12)]
+ const name=programs[Math.floor((age-24)/12)]
  const out=one('output',recommend)
  out.textContent=name?name+' may suit your child. Confirm age cutoffs with your centre. ':'Contact the centre to discuss available options. '
  const a=document.createElement('a')
@@ -249,7 +259,7 @@ if(page==='admissions'){
  const out=one('output',track),btn=one('button',track)
  btn.disabled=true;out.textContent='Checking…'
  try{
- const r=await fetch('/website/web/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reference:one('input',track).value.trim()})})
+ const r=await post('track',{reference:one('input',track).value.trim()})
  if(!r.ok){out.textContent=r.status===404?'Check your private reference.':'Unable to check right now. Please retry.';return}
  const d=await r.json()
  out.textContent=[d.kind,d.centre,d.program,d.status,d.slot&&d.slot.replace('T',' ')+' IST'].filter(Boolean).join(' · ')
@@ -260,7 +270,7 @@ async function loadCommunity(){
  const grid=one('[data-gallery]'),events=one('[data-events]')
  if(!grid&&!events)return
  const response=await fetch('/website/web/posts',{cache:'no-store'})
- if(!response.ok)return
+ if(!response.ok)throw Error('Updates unavailable')
  const posts=(await response.json()).sort((a,b)=>b.updated.localeCompare(a.updated))
  const photos=posts.filter(p=>p.category==='Gallery'&&p.approved&&p.media?.startsWith('https://'))
  if(grid&&photos.length){
@@ -288,4 +298,9 @@ async function loadCommunity(){
  }))
  }
 }
-loadCommunity().catch(()=>console.warn('School updates unavailable'))
+loadCommunity().catch(()=>{
+ const note=one('.gallery-note')
+ if(note)note.firstChild.textContent='Photos could not be loaded. '
+ const events=one('[data-events]')
+ if(events)events.textContent='Events could not be loaded. Please try again later.'
+})

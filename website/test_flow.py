@@ -11,8 +11,12 @@ with tempfile.TemporaryDirectory() as folder:
     c=TestClient(app)
     headers={'Authorization':'Bearer '+os.environ['WEBSITE_ADMIN_TOKEN']}
     assert c.get('/web/admin').status_code==401
-    for kind in ['Visit','Application','Fees','Enquiry']:
+    for kind in ['Visit','Application','Fees','Enquiry','Annual Function']:
         payload=dict(kind=kind,centre='Ambazari',parent='Test',phone='9999999999',program='Nursery',consent=True,child='Test',age='3',visit='2099-02-03')
+        assert c.post('/web/leads',json=dict(payload,consent=False)).status_code==422
+        if kind=='Annual Function':
+            assert c.post('/web/leads',json=payload).status_code==422
+            payload['message']='Attendees: 2'
         ref=c.post('/web/leads',json=payload).json()['reference']
         ident=next(x['id'] for x in c.get('/web/admin',headers=headers).json()['leads'] if x['kind']==kind)
         change=dict(status='Visit confirmed',slot='2099-02-03T10:00',owner='Staff',notes='Internal')

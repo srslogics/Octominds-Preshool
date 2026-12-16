@@ -28,7 +28,7 @@ async def headers(req:Request,call_next):
     path=req.url.path.removeprefix("/website")
     if path.startswith('/_next/static/') and res.status_code in (200,304):
         res.headers['Cache-Control']='public, max-age=31536000, immutable'
-    elif path.endswith('.webp') and res.status_code in (200,304):
+    elif path.endswith(('.webp','.woff2','.png','.jpg','.mp4')) and res.status_code in (200,206,304):
         res.headers['Cache-Control']='public, max-age=86400'
     if path.startswith('/web/'):
         res.headers['Cache-Control']='no-store'

@@ -10,12 +10,12 @@ export function Finder(){
  return <div className="finder"><div><div className="locations">{centres.map(n=><button key={n} aria-pressed={n===centre} onClick={()=>select(n)}>{n}</button>)}</div>
  <p aria-live="polite">{centre||'Select a centre to see its location.'}</p>
  {centre&&<><a className="btn" href={'https://wa.me/918805044455?text='+encodeURIComponent('Hello OctoMinds, could I visit your '+centre+' centre?')}>Enquire on WhatsApp ↗</a> <a className="more" href={'https://www.google.com/maps/search/?api=1&query='+query}>Directions ↗</a></>}
- <h3>360° campus tours</h3>{Object.entries(tours).map(([n,code])=><a className="tour" key={n} href={'https://maps.app.goo.gl/'+code+'?g_st=aw'}>{n} ↗</a>)}</div>
+ <h3>Campus locations on Google Maps</h3>{Object.entries(tours).map(([n,code])=><a className="tour" key={n} href={'https://maps.app.goo.gl/'+code+'?g_st=aw'}>{n} ↗</a>)}</div>
  <div className="map">{centre?<iframe title={centre+' on Google Maps'} src={'https://maps.google.com/maps?q='+query+'&z=16&output=embed'} />:<div><span>⌖</span>Explore Nagpur<br/>Choose one of our seven centres</div>}</div></div>
 }
 export function Age(){
  const [age,set]=useState('')
- const choices:Record<string,number[]>={'Under 2':[0,4],'2':[0,1],'3':[1,2],'4':[2,3],'5':[3],'6+':[5]}
+ const choices:Record<string,number[]>={'Under 2':[4],'2':[0],'3':[1],'4':[2],'5':[3],'6+':[5]}
  return <section className="age" id="discover"><label>Age when joining <select value={age} onChange={e=>set(e.target.value)}><option value="">Select age</option>{['Under 2','2','3','4','5','6+'].map(n=><option key={n} value={n}>{n} years</option>)}</select></label>
  <div aria-live="polite">{age&&<><p>Programs to explore</p>{choices[age].map(i=><a className="btn" key={i} href={process.env.NEXT_PUBLIC_SITE_BASE+'/programs/'+programs[i][0]+'/'}>{programs[i][1]} →</a>)}<p>For guidance only. Confirm age cutoffs and availability with your centre.</p></>}</div></section>
 }
@@ -34,7 +34,7 @@ export function Guide(){
  document.querySelectorAll('.cards a,.steps li').forEach(el=>observer.observe(el))
  return ()=>{observer.disconnect();document.removeEventListener('keydown',escape);document.removeEventListener('click',close)}
  },[])
- return <details className="guide" ref={menu} onKeyDown={e=>{if(e.key==='Escape'&&menu.current)menu.current.open=false}}><summary aria-label="Octo’s guide"><img src={`${process.env.NEXT_PUBLIC_SITE_BASE}/octo.webp`} alt=""/></summary><div onClick={()=>{if(menu.current)menu.current.open=false}}><strong>Ask Octo</strong><a href={`${process.env.NEXT_PUBLIC_SITE_BASE}/programs/#discover`}>Find a program →</a><a href={`${process.env.NEXT_PUBLIC_SITE_BASE}/#day`}>Explore a school day →</a><a href={`${process.env.NEXT_PUBLIC_SITE_BASE}/approach/`}>Discover Panch Tatva →</a><a href="#centres">Explore centres & tours →</a></div></details>
+ return <details className="guide" ref={menu} onKeyDown={e=>{if(e.key==='Escape'&&menu.current)menu.current.open=false}}><summary aria-label="Octo’s guide"><img src={`${process.env.NEXT_PUBLIC_SITE_BASE}/octo.webp`} alt=""/></summary><div onClick={()=>{if(menu.current)menu.current.open=false}}><strong>Ask Octo</strong><a href={`${process.env.NEXT_PUBLIC_SITE_BASE}/admissions/?tab=recommend`}>Find a program →</a><a href={`${process.env.NEXT_PUBLIC_SITE_BASE}/life/#day`}>Explore a school day →</a><a href={`${process.env.NEXT_PUBLIC_SITE_BASE}/approach/`}>Discover Panch Tatva →</a><a href="#centres">Explore centres & maps →</a></div></details>
 }
 export function Day(){return <section id="day"><small>A SAMPLE MORNING</small><h2>A morning at school</h2><ol className="steps">{[['Morning circle','A familiar song and a chance to greet friends.'],['Explore together','Build, paint or test a new idea with a teacher.'],['Pause for a snack','Practise washing hands and unpacking a lunchbox.'],['Time to move','Try balancing, hopping and playing in pairs.'],['Story and goodbye','Choose a favourite moment to share at home.']].map(([t,d])=><li key={t}><strong>{t}</strong><br/>{d}</li>)}</ol></section>}
 export function Film({src}:{src:string}){

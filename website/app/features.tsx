@@ -17,7 +17,7 @@ export function Age(){
  const [age,set]=useState('')
  const choices:Record<string,number[]>={'Under 2':[0,4],'2':[0,1],'3':[1,2],'4':[2,3],'5':[3],'6+':[5]}
  return <section className="age" id="discover"><label>Age when joining <select value={age} onChange={e=>set(e.target.value)}><option value="">Select age</option>{['Under 2','2','3','4','5','6+'].map(n=><option key={n} value={n}>{n} years</option>)}</select></label>
- <div aria-live="polite">{age&&<><p>Programs to explore</p>{choices[age].map(i=><a className="btn" key={i} href={'/website/programs/'+programs[i][0]+'/'}>{programs[i][1]} →</a>)}<p>For guidance only. Confirm age cutoffs and availability with your centre.</p></>}</div></section>
+ <div aria-live="polite">{age&&<><p>Programs to explore</p>{choices[age].map(i=><a className="btn" key={i} href={process.env.NEXT_PUBLIC_SITE_BASE+'/programs/'+programs[i][0]+'/'}>{programs[i][1]} →</a>)}<p>For guidance only. Confirm age cutoffs and availability with your centre.</p></>}</div></section>
 }
 export function Guide(){
  const menu=useRef<HTMLDetailsElement>(null)
@@ -34,12 +34,12 @@ export function Guide(){
  document.querySelectorAll('.cards a,.steps li').forEach(el=>observer.observe(el))
  return ()=>{observer.disconnect();document.removeEventListener('keydown',escape);document.removeEventListener('click',close)}
  },[])
- return <details className="guide" ref={menu} onKeyDown={e=>{if(e.key==='Escape'&&menu.current)menu.current.open=false}}><summary aria-label="Octo’s guide"><img src="/website/octo.webp" alt=""/></summary><div onClick={()=>{if(menu.current)menu.current.open=false}}><strong>Ask Octo</strong><a href="/website/programs/#discover">Find a program →</a><a href="/website/#day">Explore a school day →</a><a href="/website/approach/">Discover Panch Tatva →</a><a href="#centres">Explore centres & tours →</a></div></details>
+ return <details className="guide" ref={menu} onKeyDown={e=>{if(e.key==='Escape'&&menu.current)menu.current.open=false}}><summary aria-label="Octo’s guide"><img src={`${process.env.NEXT_PUBLIC_SITE_BASE}/octo.webp`} alt=""/></summary><div onClick={()=>{if(menu.current)menu.current.open=false}}><strong>Ask Octo</strong><a href={`${process.env.NEXT_PUBLIC_SITE_BASE}/programs/#discover`}>Find a program →</a><a href={`${process.env.NEXT_PUBLIC_SITE_BASE}/#day`}>Explore a school day →</a><a href={`${process.env.NEXT_PUBLIC_SITE_BASE}/approach/`}>Discover Panch Tatva →</a><a href="#centres">Explore centres & tours →</a></div></details>
 }
 export function Day(){return <section id="day"><small>A SAMPLE MORNING</small><h2>A morning at school</h2><ol className="steps">{[['Morning circle','A familiar song and a chance to greet friends.'],['Explore together','Build, paint or test a new idea with a teacher.'],['Pause for a snack','Practise washing hands and unpacking a lunchbox.'],['Time to move','Try balancing, hopping and playing in pairs.'],['Story and goodbye','Choose a favourite moment to share at home.']].map(([t,d])=><li key={t}><strong>{t}</strong><br/>{d}</li>)}</ol></section>}
 export function Film({src}:{src:string}){
  const ref=useRef<HTMLVideoElement>(null)
  const [playing,set]=useState(false)
  useEffect(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ref.current?.play().catch(()=>{})},[])
- return <><video ref={ref} src={src} poster="/website/play.webp" muted loop playsInline onPlaying={()=>set(true)} onPause={()=>set(false)} aria-label="Classroom film"/><button className="film" onClick={()=>playing?ref.current?.pause():ref.current?.play().catch(()=>{})}>{playing?'Pause':'Play'} film</button></>
+ return <><video ref={ref} src={src} poster={`${process.env.NEXT_PUBLIC_SITE_BASE}/play.webp`} muted loop playsInline onPlaying={()=>set(true)} onPause={()=>set(false)} aria-label="Classroom film"/><button className="film" onClick={()=>playing?ref.current?.pause():ref.current?.play().catch(()=>{})}>{playing?'Pause':'Play'} film</button></>
 }

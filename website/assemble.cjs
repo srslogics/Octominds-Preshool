@@ -46,3 +46,15 @@ for(const page of ['home','about','contact','gallery','programs','careers','part
 <link rel="stylesheet" href="/website/brand/site.css">
 <script defer src="/website/brand/site.js"></script></head><body data-page="${page}"><div id="root">${root.toString()}</div></body></html>`)
 }
+if(process.env.WEBSITE_ONLY==='1'){
+ const origin='https://octominds-preshool.onrender.com'
+ for(const file of fs.readdirSync('out',{recursive:true})){
+   if(!file.endsWith('.html')&&file!=='brand/site.js')continue
+   const path='out/'+file
+   let html=fs.readFileSync(path,'utf8')
+   if(file==='login/index.html')html=html.replace(/href="\/(parents|teachers|school)"/g,'href="'+origin+'/$1"')
+   html=html.replaceAll(origin+'/website/play.jpg','https://www.octominds.co.in/play.jpg').replaceAll('/website/','/')
+   fs.writeFileSync(path,html)
+ }
+ fs.writeFileSync('out/.standalone','1')
+}

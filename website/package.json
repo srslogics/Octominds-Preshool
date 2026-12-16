@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node assemble.cjs",
     "start": "next start"
   },
   "dependencies": {
@@ -16,8 +16,11 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@fontsource-variable/lexend-deca": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
     "@types/node": "^22",
     "@types/react": "^19",
+    "node-html-parser": "^9.0.22",
     "typescript": "^5.9.0"
   }
 }

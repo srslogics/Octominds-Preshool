@@ -17,3 +17,7 @@ dialog.invite{padding:24px;background:linear-gradient(140deg,#fff1f7,#fff,#fff5e
 [data-page=home] header.bg-transparent button[aria-label="Toggle menu"]{color:#374151}
 @media(min-width:1024px){#mobile-links{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.invite label{display:block;margin:10px 0;font-size:14px}
+.invite input:not([type=checkbox]),.invite select{display:block;background:white;border:1px solid #d7c8ce;border-radius:9px;width:100%;padding:9px;margin-top:4px}
+.invite button[type=submit]{float:none;width:100%;background:#c41460;color:white;font-size:16px;border-radius:10px;padding:10px}
+.invite [role=status]{overflow-wrap:anywhere}

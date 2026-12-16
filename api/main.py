@@ -162,6 +162,16 @@ for app_name, filenames in legacy_assets.items():
 async def clean_page_urls(request: Request, call_next):
     path = request.url.path
     if request.method in {"GET", "HEAD"}:
+        # Preserve old public bookmarks without replacing the inventory service on Render.
+        public_host = request.url.hostname in {"octominds.co.in", "www.octominds.co.in"}
+        slug = path.strip("/")
+        if public_host and slug in {"", "about", "programs", "partner", "gallery", "careers",
+                                    "admissions", "privacy", "terms", "contact", "auth", "index.html"}:
+            slug = {"auth": "login", "index.html": ""}.get(slug, slug)
+            target = "/website/" + (slug + "/" if slug else "")
+            return RedirectResponse(target + ("?" + request.url.query if request.url.query else ""), status_code=307)
+        if public_host and legacy_pages.get(path)=="/":
+            return FileResponse(html_pages["/"], headers={"Cache-Control": "no-cache"})
         if path in legacy_pages:
             target = legacy_pages[path]
             if request.url.query:

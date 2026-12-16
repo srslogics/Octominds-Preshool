@@ -23,13 +23,41 @@ if(compact){
 const menu=document.createElement('nav')
 menu.id='mobile-links'
 menu.hidden=true
-menu.innerHTML='<a href="/website/">Home</a><a href="/website/programs/">Programs</a><a href="/website/about/">About</a><a href="/website/contact/">Contact</a><a href="/website/partner/">Partner with Us</a><a href="https://www.octominds.co.in/auth">Login</a>'
+menu.innerHTML='<a href="/website/">Home</a><a href="/website/programs/">Programs</a><a href="/website/about/">About</a><a href="/website/contact/">Contact</a><a href="/website/partner/">Partner with Us</a><a href="/website/login/">Login</a>'
 document.body.append(menu)
 const invite=document.createElement('dialog')
 invite.className='invite'
-invite.innerHTML='<button aria-label="Close">×</button><h2>🎊 Octominds Preschool<br><strong>Annual Function Registration</strong></h2><p>Register on the official OctoMinds website to receive your entry coupon by email.</p><a href="https://www.octominds.co.in/" target="_blank" rel="noopener">Open official registration ↗</a>'
+invite.innerHTML=`<button type="button" aria-label="Close">×</button><h2>🎊 Octominds Preschool<br><strong>Annual Function Registration</strong></h2>
+<p>Send a request to your centre. Your reference is not an entry pass. The centre will confirm availability.</p>
+<form>
+<label>Centre<select name="centre" required><option value="">Select your centre</option>${['Ambazari','Friends Colony','Indraprasth (London Street)','Jaripatka','Khapri (MIHAN)','Manish Nagar','Trimurti Nagar'].map(n=>'<option>'+n+'</option>').join('')}</select></label>
+<label>Child’s name<input name="child" required maxlength="60"></label>
+<label>Class<select required name="program"><option value="">Select class</option><option>Playgroup</option><option>Nursery</option><option>Junior KG</option><option>Senior KG</option><option>Daycare</option><option>Evening activities</option></select></label>
+<label>Attendees including child<input type="number" min="1" max="99" name="count" required></label>
+<label>Parent or guardian<input name="parent" minlength="2" maxlength="90" required></label>
+<label>Mobile (+91)<input type="tel" name="phone" pattern="[6-9][0-9]{9}" placeholder="10 digits" required></label>
+<label>Email<input type="email" name="email" maxlength="180" required></label>
+<label><input type="checkbox" required> I consent to storing these details and being contacted about this event.</label>
+<button type="submit">Send registration request</button></form><p role="status"></p>`
 document.body.append(invite)
-invite.onclick=e=>{if(e.target.closest('button,a'))invite.close()}
+one('[aria-label="Close"]',invite).onclick=()=>invite.close()
+const registration=one('form',invite)
+registration.onsubmit=async e=>{
+ e.preventDefault()
+ const {count,email,...details}=Object.fromEntries(new FormData(registration))
+ const status=one('[role=status]',invite),submit=one('button[type=submit]',registration)
+ submit.disabled=true;status.textContent='Sending…'
+ try{
+ const result=await fetch('/website/web/leads',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({...details,kind:'Annual Function',consent:true,message:'Attendees: '+count+' · Email: '+email})})
+ if(!result.ok)throw Error()
+ const {reference}=await result.json()
+ registration.reset();registration.hidden=true
+ status.textContent='Request received. Save your private reference: '+reference
+ const link=document.createElement('a');link.href='/website/requests/#track';link.textContent='Track request';status.append(link)
+ }catch{status.textContent='Request not confirmed. Check your details or call +91 88050 44455.'}
+ finally{submit.disabled=false}
+}
 if(page==='home'&&!location.hash&&!sessionStorage.getItem('om-invite')){
  sessionStorage.setItem('om-invite','seen')
  setTimeout(()=>{if(scrollY<30)invite.showModal()},1300)

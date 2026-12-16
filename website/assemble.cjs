@@ -17,6 +17,10 @@ fs.writeFileSync(brand+'type.css',fonts)
 fs.cpSync('out/admissions','out/requests',{recursive:true})
 for(const page of ['home','about','contact','gallery','programs','careers','partner','privacy','terms','admissions']){
  const root=parse(read(page+'.html'))
+ for(const link of root.querySelectorAll('a[href="https://www.octominds.co.in/auth"]')){
+    link.setAttribute('href','/website/login/')
+    link.setAttribute('aria-label','Choose a login portal')
+ }
  for(const h of root.querySelectorAll('h3[id]'))if(root.querySelectorAll('#'+h.id).length>1)h.removeAttribute('id')
  for(const a of root.querySelectorAll('a[href="/website/programs/#daycare"]'))a.setAttribute('href','/website/programs/daycare/')
  const dest='out/'+(page==='home'?'':page+'/')

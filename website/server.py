@@ -46,7 +46,7 @@ staff=[Depends(admin)]
 class Form(BaseModel):
     model_config=ConfigDict(str_strip_whitespace=True,extra='forbid')
 class Lead(Form):
-    kind:Literal['Enquiry','Fees','Visit','Application']
+    kind:Literal['Enquiry','Fees','Visit','Application','Annual Function']
     parent:str=Field(min_length=2,max_length=90)
     phone:str=Field(pattern=r'^[6-9][0-9]{9}$')
     centre:Literal['Ambazari','Friends Colony','Indraprasth (London Street)','Jaripatka','Khapri (MIHAN)','Manish Nagar','Trimurti Nagar']
@@ -82,6 +82,8 @@ def digest(ref):
     return hashlib.sha256(ref.strip().encode()).hexdigest()
 @app.post('/web/leads',status_code=201)
 def submit(form:Lead):
+    if form.kind=='Annual Function' and not (form.child and form.program!='Undecided' and form.message):
+        raise HTTPException(422,'Child, class and attendance details required')
     if form.kind=='Visit' and (not form.visit or form.visit<now().date()):
         raise HTTPException(422,'Select today or a future date')
     if form.kind=='Application' and not (form.child and form.age):

@@ -6,8 +6,11 @@ from fastapi import FastAPI, HTTPException, Depends, Header, Request, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict, HttpUrl
 import json
-from api.config import get_settings
-from api.turso.db import transaction
+if __package__:
+    from api.config import get_settings
+    from api.turso.db import transaction
+else:
+    from site_db import get_settings, transaction
 
 root = Path(__file__).parent
 key = os.getenv('WEBSITE_ADMIN_TOKEN','').strip()

@@ -5,7 +5,10 @@ from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
-from .server import app as public_site, initialize_website, root
+if __package__:
+    from .server import app as public_site, initialize_website, root
+else:
+    from server import app as public_site, initialize_website, root
 
 
 @asynccontextmanager

@@ -9,6 +9,16 @@ export default function Admissions(){
  useEffect(()=>{function sync(){const k=location.hash.slice(1)||new URLSearchParams(location.search).get('tab')||'';if(k==='centres'||k==='discover')return;pick(modes.find(m=>m.toLowerCase()===k)||'Enquiry');say('')}sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[])
  useEffect(()=>{if(ref)document.getElementById('receipt')?.focus()},[ref])
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date())
+ useEffect(()=>{
+ const q=new URLSearchParams(location.search)
+ if(location.hash!=='#fees')return
+ const program=document.querySelector<HTMLSelectElement>('select[name=program]')
+ const note=document.querySelector<HTMLTextAreaElement>('textarea[name=message]')
+ const value=q.get('program')
+ if(program&&value&&programs.some(p=>p[1]===value))program.value=value
+ const extras=(q.get('extras')||'').split(', ').filter(x=>['Transport Service','Meals Program'].includes(x))
+ if(note&&extras.length)note.value='Please include: '+extras.join(', ')
+ },[])
  return <article className="read portal"><small>ADMISSIONS · NAGPUR</small><h1>Admissions</h1><p>Ask about fees, request a visit or send an application. Keep your private reference to check progress here.</p>
  <div className="tabs">{modes.map(m=><a key={m} aria-current={kind===m?'page':undefined} href={'#'+m.toLowerCase()}>{m}</a>)}</div>
  {ref&&<aside id="receipt" tabIndex={-1} role="status">Saved. Copy this private reference before leaving.<strong style={{display:'block',overflowWrap:'anywhere'}}>{ref}</strong><a href="#track">Check progress →</a></aside>}

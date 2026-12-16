@@ -21,3 +21,27 @@ dialog.invite{padding:24px;background:linear-gradient(140deg,#fff1f7,#fff,#fff5e
 .invite input:not([type=checkbox]),.invite select{display:block;background:white;border:1px solid #d7c8ce;border-radius:9px;width:100%;padding:9px;margin-top:4px}
 .invite button[type=submit]{float:none;width:100%;background:#c41460;color:white;font-size:16px;border-radius:10px;padding:10px}
 .invite [role=status]{overflow-wrap:anywhere}
+header.bg-transparent{background:#fffffff5;border-bottom:1px solid #eee}
+header.bg-transparent nav a,header.bg-transparent button[aria-label="Toggle menu"],header.bg-transparent a[href*="login"] button{color:#273348}
+header.bg-transparent a[href="/website/"]{opacity:1;transform:none;pointer-events:auto}
+#mobile-links{max-height:calc(100dvh - 62px);overflow:auto}
+.tool{max-width:640px;margin:2rem auto;padding:clamp(18px,4vw,36px);border:1px solid #e4e5eb;border-radius:24px;box-shadow:0 8px 36px #1e304009}
+.tool h2{font:600 1.65rem/1.25 Fredoka,sans-serif;margin-bottom:12px}
+.tool label,.tool output{display:block;margin:18px 0;overflow-wrap:anywhere}
+.tool input:not([type=checkbox]),.tool select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #a0a6ad;border-radius:10px;background:white;color:#222}
+.tool button{border-radius:26px;background:#bb145b;color:#fff;padding:12px 22px;font-weight:600}
+.tool a,.response a{color:#a71353;text-decoration:underline}
+@media(max-width:639px){
+[data-page=admissions] [role=tab]{padding:10px 2px;display:flex;flex-direction:column;gap:4px;font-size:11px}
+[data-page=admissions] [role=tab] span{display:inline}
+}
+[data-gallery] figure{overflow:hidden;border-radius:16px;background:#fff3e9}
+[data-gallery] figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+[data-gallery] figcaption{padding:12px;font-weight:600}
+[data-events] article{padding:18px 0;overflow-wrap:anywhere}
+[data-events] h3{font:600 24px Fredoka,sans-serif;margin:6px 0}
+[data-events] time{font-weight:600;color:#a71353}
+header.bg-transparent nav a:hover{color:#a71353}
+header:not(.bg-transparent){background:#273347f5}
+header:not(.bg-transparent) nav a,header:not(.bg-transparent) button[aria-label="Toggle menu"]{color:white}
+header nav a:focus-visible{outline:2px solid currentColor}

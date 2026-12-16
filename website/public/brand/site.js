@@ -23,8 +23,11 @@ if(compact){
 const menu=document.createElement('nav')
 menu.id='mobile-links'
 menu.hidden=true
-menu.innerHTML='<a href="/website/">Home</a><a href="/website/programs/">Programs</a><a href="/website/about/">About</a><a href="/website/contact/">Contact</a><a href="/website/partner/">Partner with Us</a><a href="/website/login/">Login</a>'
+menu.innerHTML='<a href="/website/admissions/">Admissions</a><a href="/website/gallery/">Gallery</a><a href="/website/">Home</a><a href="/website/programs/">Programs</a><a href="/website/about/">About</a><a href="/website/contact/">Contact</a><a href="/website/partner/">Partner with Us</a><a href="/website/login/">Login</a>'
 document.body.append(menu)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!menu.hidden)one('header [aria-label="Toggle menu"]')?.focus()
+})
 const invite=document.createElement('dialog')
 invite.className='invite'
 invite.innerHTML=`<button type="button" aria-label="Close">×</button><h2>🎊 Octominds Preschool<br><strong>Annual Function Registration</strong></h2>
@@ -54,7 +57,7 @@ registration.onsubmit=async e=>{
  const {reference}=await result.json()
  registration.reset();registration.hidden=true
  status.textContent='Request received. Save your private reference: '+reference
- const link=document.createElement('a');link.href='/website/requests/#track';link.textContent='Track request';status.append(link)
+ const link=document.createElement('a');link.href='/website/admissions/?tab=track';link.textContent='Track request';status.append(link)
  }catch{status.textContent='Request not confirmed. Check your details or call +91 88050 44455.'}
  finally{submit.disabled=false}
 }
@@ -83,9 +86,11 @@ if(video){
 }
 function activate(tab){
  const tabs=many('[role=tab]',tab.closest('[role=tablist]'))
- if(page==='admissions'&&tab!==tabs[0]){
- go('requests/#'+['application','enquiry','fees','track'][tabs.indexOf(tab)])
- return
+ if(page==='admissions'){
+ const url=new URL(location.href)
+ url.searchParams.set('tab',['apply','recommend','fees','track'][tabs.indexOf(tab)])
+ url.hash=''
+ history.replaceState(null,'',url)
  }
  for(const t of tabs){
  const active=t===tab
@@ -109,7 +114,11 @@ for(const t of many('[role=tab]')){
 }
 if(page==='admissions'){
  const tab=location.hash.slice(1)||new URLSearchParams(location.search).get('tab')
- if(['visit','track','fees','enquiry'].includes(tab))location.replace('/website/requests/#'+tab)
+ if(['visit','enquiry'].includes(tab))location.replace('/website/requests/#'+tab)
+ const tabs=many('[role=tab]')
+ tabs.forEach(t=>t.setAttribute('aria-label',t.textContent.trim()))
+ const i=['apply','recommend','fees','track'].indexOf(tab)
+ if(i>0)activate(tabs[i])
 }
 for(const b of many('button[aria-controls][data-orientation=vertical]')){
  b.onclick=()=>{
@@ -140,7 +149,11 @@ if(tour){
  current=i
  choices.forEach((c,j)=>{c.className=styles[Number(j!==i)];c.setAttribute('aria-pressed',String(j===i))})
  one('h3',tour).textContent=names[i]+' Campus'
+ const caption=many('p,span',tour).find(p=>!p.closest('button')&&names.includes(p.textContent.trim()))
+ if(caption)caption.textContent=names[i]
  })
+ const preview=one('.cursor-pointer',tour)
+ if(preview)preview.onclick=e=>{if(!e.target.closest('button'))buttons[0].click()}
  for(const b of buttons.slice(0,-2))b.onclick=()=>window.open('https://maps.app.goo.gl/'+['2DBSnzZk2RbWgbVZ7','M3m3RjryqxuRhbNy8'][current],'_blank','noopener')
 }
 document.addEventListener('click',e=>{
@@ -170,12 +183,13 @@ for(const form of many('main form')){
  program.className=parent.className;program.required=true
  program.innerHTML='<option value="">Select program</option>'+['Playgroup','Nursery','Junior KG','Senior KG','Daycare'].map(n=>'<option>'+n+'</option>').join('')
  program.setAttribute('aria-label','Program')
- fields[1].maxLength=60;fields[2].maxLength=15
+ fields[1].required=fields[2].required=true;fields[1].maxLength=60;fields[2].maxLength=15
  }
  for(const f of fields)f.setAttribute('aria-label',f.closest('div').querySelector('label')?.textContent||f.placeholder)
  parent.minLength=2;parent.maxLength=90;phone.required=true
  phone.removeAttribute('pattern');phone.maxLength=16
  const msg=one('textarea',form)
+ parent.required=true;parent.maxLength=90
  if(msg)msg.maxLength=350
  email.maxLength=130
  submit.insertAdjacentHTML('beforebegin','<label class="extra-field">Centre<select required><option value="">Choose a centre</option>'+['Ambazari','Friends Colony','Indraprasth (London Street)','Jaripatka','Khapri (MIHAN)','Manish Nagar','Trimurti Nagar'].map(n=>'<option>'+n+'</option>').join('')+'</select></label><label class="extra-field"><input type="checkbox" required> I agree to OctoMinds storing my details and contacting me about this request.</label>')
@@ -193,9 +207,85 @@ for(const form of many('main form')){
  if(!r.ok)throw Error()
  const {reference}=await r.json()
  status.textContent='Received. Save your private reference: '+reference+' '
- const a=document.createElement('a');a.href='/website/requests/#track';a.textContent='Check progress';status.append(a)
+ const a=document.createElement('a');a.href='/website/admissions/?tab=track';a.textContent='Check progress';status.append(a);status.scrollIntoView({block:'center'})
  form.reset()
  }catch{status.textContent='Submission not confirmed. Please check your details or call +91 88050 44455.'}
  finally{submit.disabled=false}
  }
 }
+if(page==='admissions'){
+ const [,recommend,fees,track]=many('[role=tabpanel]')
+ const programs=['Playgroup','Nursery','Junior KG','Senior KG']
+ const options=programs.map(n=>'<option>'+n+'</option>').join('')
+ recommend.innerHTML=`<form class="tool"><h2>Find the Right Program</h2>
+ <p>How old will your child be when they join?</p>
+ <label>Years<input name="years" type="number" min="0" max="18" required></label>
+ <label>Months<input name="months" type="number" min="0" max="11" value="0" required></label>
+ <button>Get Recommendation</button><output></output></form>`
+ one('form',recommend).onsubmit=e=>{
+ e.preventDefault()
+ const d=new FormData(e.target),age=Number(d.get('years'))*12+Number(d.get('months'))
+ const name=programs[Math.floor((age-18)/12)]
+ const out=one('output',recommend)
+ out.textContent=name?name+' may suit your child. Confirm age cutoffs with your centre. ':'Contact the centre to discuss available options. '
+ const a=document.createElement('a')
+ a.href=name?'/website/programs/#'+name.toLowerCase().replace(' ','-'):'/website/contact/'
+ a.textContent=name?'Explore '+name:'Contact us';out.append(a)
+ }
+ fees.innerHTML=`<form class="tool"><h2>Program fees</h2><p>Choose a program and optional services to request current fees from your centre.</p>
+ <label>Select Program<select required><option value="">Choose a program</option>${options}<option>Daycare</option></select></label>
+ <label><input type="checkbox" value="Transport Service"> Transport Service</label>
+ <label><input type="checkbox" value="Meals Program"> Meals Program</label>
+ <button>Request fee breakdown</button></form>`
+ one('form',fees).onsubmit=e=>{
+ e.preventDefault()
+ const q=new URLSearchParams({program:one('select',fees).value,extras:many('input:checked',fees).map(x=>x.value).join(', ')})
+ go('requests/?'+q+'#fees')
+ }
+ track.innerHTML=`<form class="tool"><h2>Track Your Application</h2><label>Private reference<input required minlength="12" maxlength="80" autocomplete="off"></label>
+ <button>Track</button><output></output></form>`
+ one('form',track).onsubmit=async e=>{
+ e.preventDefault()
+ const out=one('output',track),btn=one('button',track)
+ btn.disabled=true;out.textContent='Checking…'
+ try{
+ const r=await fetch('/website/web/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reference:one('input',track).value.trim()})})
+ if(!r.ok){out.textContent=r.status===404?'Check your private reference.':'Unable to check right now. Please retry.';return}
+ const d=await r.json()
+ out.textContent=[d.kind,d.centre,d.program,d.status,d.slot&&d.slot.replace('T',' ')+' IST'].filter(Boolean).join(' · ')
+ }catch{out.textContent='Check your connection and retry.'}finally{btn.disabled=false}
+ }
+}
+async function loadCommunity(){
+ const grid=one('[data-gallery]'),events=one('[data-events]')
+ if(!grid&&!events)return
+ const response=await fetch('/website/web/posts',{cache:'no-store'})
+ if(!response.ok)return
+ const posts=(await response.json()).sort((a,b)=>b.updated.localeCompare(a.updated))
+ const photos=posts.filter(p=>p.category==='Gallery'&&p.approved&&p.media?.startsWith('https://'))
+ if(grid&&photos.length){
+ const cards=(page==='home'?photos.slice(0,6):photos).map(post=>{
+ const card=document.createElement('figure'),image=new Image(),caption=document.createElement('figcaption')
+ image.loading='lazy';image.alt=post.title
+ image.onerror=()=>image.remove()
+ image.src=post.media
+ caption.textContent=post.title
+ card.append(image,caption)
+ return card
+ })
+ grid.replaceChildren(...cards)
+ }
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date())
+ const upcoming=posts.filter(p=>p.category==='Event'&&p.day>=today).sort((a,b)=>a.day.localeCompare(b.day))
+ if(events&&upcoming.length){
+ events.replaceChildren(...upcoming.map(post=>{
+ const entry=document.createElement('article'),title=document.createElement('h3'),date=document.createElement('time'),body=document.createElement('p')
+ title.textContent=post.title;date.dateTime=post.day
+ date.textContent=new Date(post.day+'T12:00:00+05:30').toLocaleDateString('en-IN',{dateStyle:'long',timeZone:'Asia/Kolkata'})
+ body.textContent=post.body
+ entry.append(date,title,body)
+ return entry
+ }))
+ }
+}
+loadCommunity().catch(()=>console.warn('School updates unavailable'))

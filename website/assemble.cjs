@@ -16,18 +16,30 @@ for(const [name,dir,file,weights] of [
 fs.writeFileSync(brand+'type.css',fonts)
 fs.cpSync('out/admissions','out/requests',{recursive:true})
 for(const page of ['home','about','contact','gallery','programs','careers','partner','privacy','terms','admissions']){
- const root=parse(read(page+'.html'))
+ const root=parse(read(page+'.html').replace('Fee Estimator','Request fees'))
+ const grid=root.querySelector('.missing')?.closest('.grid')
+ if(grid)grid.setAttribute('data-gallery','')
+ const empty=root.querySelectorAll('h3').find(h=>h.text.includes('Stay tuned for more updates'))
+ if(empty)empty.parentNode.setAttribute('data-events','')
  for(const link of root.querySelectorAll('a[href="https://www.octominds.co.in/auth"]')){
     link.setAttribute('href','/website/login/')
     link.setAttribute('aria-label','Choose a login portal')
  }
  for(const h of root.querySelectorAll('h3[id]'))if(root.querySelectorAll('#'+h.id).length>1)h.removeAttribute('id')
  for(const a of root.querySelectorAll('a[href="/website/programs/#daycare"]'))a.setAttribute('href','/website/programs/daycare/')
+ const titles={home:'Preschool & Daycare in Nagpur',programs:'Programs',admissions:'Admissions',gallery:'Gallery',contact:'Contact us',about:'About us',privacy:'Privacy policy',terms:'Terms of service',partner:'Partner with us',careers:'Careers'}
+ const title=titles[page]+' | OctoMinds Nagpur'
+ const description='Explore OctoMinds preschool, daycare and admissions across seven centres in Nagpur.'
  const dest='out/'+(page==='home'?'':page+'/')
  fs.mkdirSync(dest,{recursive:true})
  fs.writeFileSync(dest+'index.html',`<!doctype html><html lang="en-IN" class="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${root.querySelector('h1')?.text||'OctoMinds Preschool'} | Nagpur</title>
+<title>${title}</title>
+<meta name="description" content="${description}">
+<meta property="og:title" content="${title}">
+<meta property="og:type" content="website">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="https://octominds-preshool.onrender.com/website/play.jpg">
 <link rel="icon" href="/website/octo.webp">
 <link rel="stylesheet" href="/website/brand/type.css">
 <link rel="stylesheet" href="/website/brand/index-CGj_4POv.css">
